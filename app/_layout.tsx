@@ -6,6 +6,8 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { PaperProvider } from 'react-native-paper';
 import { store } from '@/store';
 import { Provider } from 'react-redux';
+import { useEffect } from 'react';
+import { getAllCategories } from '@/store/categorySlice';
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -14,14 +16,17 @@ export const unstable_settings = {
 export default function RootLayout() {
   const colorScheme = useColorScheme();
 
-  return (
+  useEffect(() => {
+    store.dispatch(getAllCategories());
+  }, []);
 
+  return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <Provider store={store}>
         <PaperProvider>
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+            <Stack.Screen name="task/details/[id]" options={{ headerShown: false }} />
           </Stack>
           <StatusBar style="auto" />
         </PaperProvider>

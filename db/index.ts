@@ -4,7 +4,7 @@ import SQLiteAdapter from '@nozbe/watermelondb/adapters/sqlite'
 import schema from '@/db/schema'
 import migrations from '@/db/migrations'
 import Task from '@/db/models/task'
-import Category from '@/db/models/Category'
+import Category from '@/db/models/category'
 
 
 const adapter = new SQLiteAdapter({

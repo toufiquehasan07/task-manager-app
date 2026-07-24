@@ -14,6 +14,7 @@ export default appSchema({
                 { name: 'category_id', type: 'string' },
                 { name: 'starred', type: 'boolean' },
                 { name: 'is_synced', type: 'boolean' },
+                { name: 'delete_pending', type: 'boolean', },
                 { name: 'created_at', type: 'number' },
                 { name: 'updated_at', type: 'number' },
             ],
@@ -24,6 +25,7 @@ export default appSchema({
             columns: [
                 { name: 'name', type: 'string' },
                 { name: 'is_synced', type: 'boolean' },
+                { name: 'delete_pending', type: 'boolean' },
                 { name: 'created_at', type: 'number' },
                 { name: 'updated_at', type: 'number' },
             ],
