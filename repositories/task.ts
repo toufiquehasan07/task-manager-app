@@ -15,8 +15,8 @@ class Task {
             starred: task.starred,
             isSynced: task.is_synced,
             pendingDelete: task.delete_pending,
-            createdAt: task.created_at.getTime(),
-            updatedAt: task.updated_at.getTime(),
+            createdAt: task.created_at,
+            updatedAt: task.updated_at,
         };
     }
 
@@ -33,7 +33,13 @@ class Task {
         }
 
         const tasks = await db.get('tasks').query(...clauses).fetch();
-        return tasks.map(this._parseTask);
+
+        return await Promise.all(
+            tasks.map(async (task) => ({
+                ...this._parseTask(task),
+                categoryName: await task.getCategoryName(),
+            }))
+        );
     }
 
     create = async (payload: CreateTaskPayload) => {
@@ -48,6 +54,10 @@ class Task {
                 task.starred = payload.starred ?? false;
                 task.is_synced = false;
                 task.delete_pending = false;
+
+                const now = Date.now();
+                task.created_at = now;
+                task.updated_at = now;
             })
         });
         // console.log("info new task inside repo: ", newTask);
@@ -62,6 +72,10 @@ class Task {
             const task = await db.get('tasks').find(payload.id);
             await task.update(() => {
                 task.status = payload.newStatus;
+
+                const now = Date.now();
+                // task.created_at = now;
+                task.updated_at = now;
             });
         });
 
@@ -69,6 +83,18 @@ class Task {
             id: payload.id,
             status: payload.newStatus
         }
+    }
+
+    markSynced = async (id: string) => {
+        await db.write(async () => {
+            const tasks = await db.get('tasks').find(id);
+            return await tasks.update((record) => {
+                record.is_synced = true;
+                const now = Date.now();
+                // category.created_at = now;
+                record.updated_at = now;
+            });
+        });
     }
 
     update = async (payload: UpdateTaskPayload): Promise<UpdateTaskPayload> => {
@@ -83,6 +109,10 @@ class Task {
                 record.category_id = payload.categoryId;
                 record.starred = payload.starred;
                 record.is_synced = false;
+
+                const now = Date.now();
+                // task.created_at = now;
+                task.updated_at = now;
             });
         });
 
@@ -97,6 +127,10 @@ class Task {
             const task = await db.get('tasks').find(payload.id);
             await task.update(() => {
                 task.starred = payload.starred;
+
+                const now = Date.now();
+                // task.created_at = now;
+                task.updated_at = now;
             });
         });
 
@@ -111,6 +145,10 @@ class Task {
             const task = await db.get('tasks').find(id);
             await task.update(() => {
                 task.delete_pending = true;
+
+                const now = Date.now();
+                // task.created_at = now;
+                task.updated_at = now;
             });
         });
     }
@@ -124,11 +162,54 @@ class Task {
 
     pending = async () => {
         const pendingTasks = await db.get('tasks').query(
-            Q.where('is_synced', false),
-            Q.where('delete_pending', true)
+            Q.where('is_synced', false)
         ).fetch();
 
         return pendingTasks.map(this._parseTask);
+    }
+
+    taskById = async (id: string) => {
+        try {
+            console.log("info id 2: ", id);
+            const task = await db.get('tasks').find(id);
+            return this._parseTask(task);
+        } catch (err) {
+            return null;
+        }
+    }
+
+    overwriteFromServer = async (id: string, row: any) => {
+        await db.write(async () => {
+            const task = await db.get('tasks').find(id);
+            await task.update((t: any) => {
+                t.title = row.title;
+                t.description = row.description;
+                t.created_at = row.createdAt;
+                t.updated_at = row.updatedAt;
+                t.category_id = row.categoryId;
+                t.status = row.status;
+                t.priority = row.priority;
+                t.due_date = row.dueDate;
+            });
+        });
+    }
+
+    insertFromServer = async (payload: any) => {
+        await db.write(async () => {
+            return await db.get("tasks").create((task: any) => {
+                task.title = payload.title;
+                task.description = payload.description;
+                task.category_id = payload.categoryId;
+                task.status = payload.status ?? 'open';
+                task.priority = payload.priority;
+                task.due_date = payload.dueDate;
+                task.starred = false;
+                task.is_synced = true;
+                task.delete_pending = false;
+                task.created_at = payload.createdAt;
+                task.updated_at = payload.updatedAt;
+            })
+        });
     }
 
 }

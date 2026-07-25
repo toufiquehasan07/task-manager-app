@@ -48,8 +48,9 @@ export interface ICategory {
     id: string,
     name: string,
     isSynced: boolean,
-    updatedAt: string,
-    createdAt: string,
+    updatedAt: number,
+    createdAt: number,
+    deletePending: boolean,
 }
 
 export interface CategoryPayload {

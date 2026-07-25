@@ -56,7 +56,8 @@
           }
         }
       ],
-      "@morrowdigital/watermelondb-expo-plugin"
+      "@morrowdigital/watermelondb-expo-plugin",
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,

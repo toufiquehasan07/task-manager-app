@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { getAllCategories } from '@/store/categorySlice';
 import { registerTranslation, en } from 'react-native-paper-dates';
 import { getAllTasks, getPendingTasks } from '@/store/taskSlice';
+import { runSync } from '@/sync/index'
 
 registerTranslation('en', en);
 
@@ -19,6 +20,10 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+
+  useEffect(() => {
+    runSync()
+  }, []);
 
   useEffect(() => {
     store.dispatch(getAllCategories());

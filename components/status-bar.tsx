@@ -23,17 +23,17 @@ const StatusBar = ({
 }: Props) => {
     return (
         <Surface style={styles.container} elevation={1}>
-            <Text variant="bodySmall">
+            <Text variant="labelSmall">
                 {online ? '🟢 Online' : '🔴 Offline'}
             </Text>
 
-            <Text variant="bodySmall">
-                Last synced {lastSynced}
+            <Text variant="labelSmall">
+                Last synced: {lastSynced}
             </Text>
 
             <Chip compact>{pending} pending</Chip>
 
-            {syncing && <ActivityIndicator size={16} />}
+            {/* {syncing && <ActivityIndicator size={12} />} */}
         </Surface>
     );
 }

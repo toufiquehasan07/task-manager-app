@@ -20,10 +20,15 @@ class Task extends Model {
     @field("starred") starred!: boolean;
     @field('is_synced') is_synced!: boolean;
     @field('delete_pending') delete_pending!: boolean;
-    @readonly @date("created_at") created_at!: Date;
-    @readonly @date("updated_at") updated_at!: Date;
+    @field("created_at") created_at!: number;
+    @field("updated_at") updated_at!: number;
 
     @relation("categories", "category_id") category: any
+
+    async getCategoryName(): Promise<string | null> {
+        const categoryRecord = await this.category.fetch();
+        return categoryRecord ? categoryRecord.name : null;
+    }
 }
 
 export default Task;

@@ -14,8 +14,8 @@ class Category extends Model {
     @field("is_synced") is_synced!: boolean;
     @field("delete_pending") delete_pending!: boolean;
 
-    @readonly @field("created_at") created_at!: number;
-    @readonly @field("updated_at") updated_at!: number;
+    @field("created_at") created_at!: number;
+    @field("updated_at") updated_at!: number;
 }
 
 export default Category;

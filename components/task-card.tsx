@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import {
     Card,
     Checkbox,
+    Chip,
     IconButton,
     Text
 } from 'react-native-paper';
@@ -33,21 +34,36 @@ const TaskCard: React.FC<IProps> = ({ task, onPress, onToggleComplete, onToggleS
         <Card style={styles.card} mode="outlined" onPress={onPress}>
             <Card.Content>
                 <View style={styles.header}>
-                    <Text variant="titleMedium" style={task.status === 'done' && styles.completed}>
+                    <Text
+                        variant="titleMedium"
+                        style={task.status === 'done' && styles.completed}
+                    >
                         {task.title}
                     </Text>
+
                     <IconButton
                         onPress={onToggleStar}
-                        icon={
-                            task.starred
-                                ? 'star'
-                                : 'star-outline'
-                        }
+                        icon={task.starred ? 'star' : 'star-outline'}
                     />
                 </View>
+
+                {/* Category */}
+                <Chip
+                    compact
+                    icon="folder-outline"
+                    mode="outlined"
+                    style={styles.categoryChip}
+                >
+                    {task.categoryName}
+                </Chip>
+
                 <View style={styles.infoRow}>
-                    <Text style={[styles.priorityDot, priorityStyle(task.priority)]}>●</Text>
-                    <Text style={styles.priorityText}>{task.priority}</Text>
+                    <Text style={[styles.priorityDot, priorityStyle(task.priority)]}>
+                        ●
+                    </Text>
+                    <Text style={styles.priorityText}>
+                        {task.priority}
+                    </Text>
                 </View>
 
                 <View style={styles.footer}>
@@ -59,10 +75,13 @@ const TaskCard: React.FC<IProps> = ({ task, onPress, onToggleComplete, onToggleS
                                 : 'unchecked'
                         }
                     />
+
                     <Text>
                         Mark Complete
                     </Text>
+
                     <View style={{ flex: 1 }} />
+
                     <Text variant="bodySmall">
                         {task.dueDate}
                     </Text>
@@ -103,5 +122,9 @@ const styles = StyleSheet.create({
     },
     completed: {
         textDecorationLine: 'line-through'
-    }
+    },
+    categoryChip: {
+        alignSelf: 'flex-start',
+        marginBottom: 8,
+    },
 });

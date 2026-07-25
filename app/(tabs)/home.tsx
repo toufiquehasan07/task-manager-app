@@ -9,10 +9,12 @@ import {
   toggleStarred,
   toggleStatus,
 } from '@/store/taskSlice';
+import { getLastSyncedAt } from '@/sync';
 import { Priority, Status } from '@/types';
+import { getLastSyncTimeMessage } from '@/utils/date';
 import NetInfo from '@react-native-community/netinfo';
-import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   FlatList,
   StyleSheet,
@@ -47,6 +49,7 @@ const TaskListScreen = () => {
   const [priorityFilter, setPriorityFilter] = useState<Priority | null>(null);
   const [sortBy, setSortBy] = useState<'created_at' | 'due_date'>('due_date');
   const [online, setOnline] = useState<boolean>(true);
+  const [lastSynced, setLastSynced] = useState('');
 
   const categoryNameById = (id: string) => categories.find((category) => category.id === id)?.name ?? 'Category';
 
@@ -100,6 +103,14 @@ const TaskListScreen = () => {
     return () => unsubscribe();
   }, []);
 
+  useFocusEffect(useCallback(() => {
+    const getLastSyncTime = async () => {
+      const timestamp = await getLastSyncedAt();
+      setLastSynced(getLastSyncTimeMessage(timestamp));
+    }
+    getLastSyncTime();
+  }, []))
+
   return (
     <React.Fragment>
       <FAB icon="plus" style={styles.fab} onPress={() => router.push('/task/details/new')} />
@@ -138,7 +149,7 @@ const TaskListScreen = () => {
             </TouchableOpacity>
           </View>
 
-          <StatusBar online={online} syncing={false} pending={pendingCount} lastSynced={''} />
+          <StatusBar online={online} syncing={false} pending={pendingCount} lastSynced={lastSynced} />
 
         </View>
         <FlatList
