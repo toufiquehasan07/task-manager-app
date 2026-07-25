@@ -9,7 +9,7 @@ import { Provider } from 'react-redux';
 import { useEffect } from 'react';
 import { getAllCategories } from '@/store/categorySlice';
 import { registerTranslation, en } from 'react-native-paper-dates';
-import { getAllTasks } from '@/store/taskSlice';
+import { getAllTasks, getPendingTasks } from '@/store/taskSlice';
 
 registerTranslation('en', en);
 
@@ -23,6 +23,7 @@ export default function RootLayout() {
   useEffect(() => {
     store.dispatch(getAllCategories());
     store.dispatch(getAllTasks({}));
+    store.dispatch(getPendingTasks());
   }, []);
 
   return (

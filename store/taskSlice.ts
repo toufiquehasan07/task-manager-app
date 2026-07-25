@@ -6,12 +6,16 @@ interface TaskState {
     items: Task[];
     status: 'idle' | 'loading' | 'succeeded' | 'failed';
     error: string | null;
+    pending: Task[],
+    pendingCount: number
 }
 
 const initialState: TaskState = {
     items: [],
     status: 'idle',
     error: null,
+    pending: [],
+    pendingCount: 0
 };
 
 
@@ -72,6 +76,17 @@ export const deleteTask = createAsyncThunk(
         } catch (err) {
             console.error('error to delete task: ', err);
             rejectWithValue("error to delete task");
+        }
+    });
+
+export const getPendingTasks = createAsyncThunk(
+    "tasks/getPendingTasks",
+    async (_, { rejectWithValue }) => {
+        try {
+            return await task.pending();
+        } catch (err) {
+            console.error('error in getting pending tasks: ', err);
+            rejectWithValue("error in getting pending tasks");
         }
     });
 
@@ -158,11 +173,28 @@ const taskSlice = createSlice({
                 state.error = action.payload as string;
                 state.status = 'failed';
             })
+
+        builder
+            .addCase(getPendingTasks.pending, (state) => {
+                state.status = 'loading';
+                state.error = null;
+            })
+            .addCase(getPendingTasks.fulfilled, (state, action: PayloadAction<Task[]>) => {
+                state.pending = action.payload;
+                state.pendingCount = action.payload.length;
+                state.status = 'succeeded';
+            })
+            .addCase(getPendingTasks.rejected, (state, action) => {
+                state.error = action.payload as string;
+                state.status = 'failed';
+            })
     },
 });
 
 export const selectTasks = ((store: any): Task[] => store.tasks.items);
 export const selectError = ((store: any) => store.tasks.error);
 export const selectStatus = ((store: any) => store.tasks.status);
+export const selectPendingTasks = ((store: any) => store.tasks.pending);
+export const selectPendingCount = ((store: any) => store.tasks.pendingCount);
 
 export default taskSlice.reducer;

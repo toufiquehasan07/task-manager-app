@@ -33,7 +33,7 @@ const TaskCard: React.FC<IProps> = ({ task, onPress, onToggleComplete, onToggleS
         <Card style={styles.card} mode="outlined" onPress={onPress}>
             <Card.Content>
                 <View style={styles.header}>
-                    <Text variant="titleMedium">
+                    <Text variant="titleMedium" style={task.status === 'done' && styles.completed}>
                         {task.title}
                     </Text>
                     <IconButton
@@ -101,4 +101,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginTop: 12,
     },
+    completed: {
+        textDecorationLine: 'line-through'
+    }
 });

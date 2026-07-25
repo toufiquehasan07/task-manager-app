@@ -97,6 +97,22 @@ class Task {
         });
     }
 
+    delete = async (id: string) => {
+        await db.write(async () => {
+            const task = await db.get('tasks').find(id);
+            await task.destroyPermanently();
+        });
+    }
+
+    pending = async () => {
+        const pendingTasks = await db.get('tasks').query(
+            Q.where('is_synced', false),
+            Q.where('delete_pending', true)
+        ).fetch();
+
+        return pendingTasks.map(this._parseTask);
+    }
+
 }
 
 export const task = new Task();
