@@ -19,10 +19,11 @@ class Task extends Model {
     @field('category_id') category_id!: string;
     @field("starred") starred!: boolean;
     @field('is_synced') is_synced!: boolean;
+    @field('delete_pending') delete_pending!: boolean;
     @readonly @date("created_at") created_at!: Date;
-    @readonly @date("updated_at") created_at!: Date;
+    @readonly @date("updated_at") updated_at!: Date;
 
-    @relation("categories", "category_id") category_id: any
+    @relation("categories", "category_id") category: any
 }
 
 export default Task;

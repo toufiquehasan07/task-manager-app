@@ -8,6 +8,10 @@ import { store } from '@/store';
 import { Provider } from 'react-redux';
 import { useEffect } from 'react';
 import { getAllCategories } from '@/store/categorySlice';
+import { registerTranslation, en } from 'react-native-paper-dates';
+import { getAllTasks } from '@/store/taskSlice';
+
+registerTranslation('en', en);
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -18,6 +22,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     store.dispatch(getAllCategories());
+    store.dispatch(getAllTasks({}));
   }, []);
 
   return (

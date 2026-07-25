@@ -1,5 +1,6 @@
-import { Task } from '@/types';
-import { createSlice } from '@reduxjs/toolkit';
+import { TasksFilterOptions, Task, CreateTaskPayload } from '@/types';
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
+import { task } from '@/repositories/task';
 
 interface TaskState {
     items: Task[];
@@ -13,14 +14,71 @@ const initialState: TaskState = {
     error: null,
 };
 
+
+export const getAllTasks = createAsyncThunk(
+    "tasks/getAllTasks",
+    async (payload: TasksFilterOptions, { rejectWithValue }) => {
+        try {
+            return await task.get(payload);
+        } catch (err) {
+            console.error('error in getting tasks: ', err);
+            rejectWithValue("error in getting tasks");
+        }
+    });
+
+export const createTask = createAsyncThunk(
+    "tasks/createTask",
+    async (payload: CreateTaskPayload, { rejectWithValue }) => {
+        try {
+            const newTask = await task.create(payload);
+            // console.log("info new task: ", newTask)
+            return newTask;
+        } catch (err) {
+            console.error('error in creating tasks: ', err);
+            rejectWithValue("error in creating tasks");
+        }
+    });
+
 const taskSlice = createSlice({
     name: 'tasks',
     initialState,
     reducers: {
     },
     extraReducers: (builder) => {
+        builder
+            .addCase(getAllTasks.pending, (state) => {
+                state.status = 'loading';
+                state.error = null;
+            })
+            .addCase(getAllTasks.fulfilled, (state, action: PayloadAction<Task[]>) => {
+                state.items = action.payload;
+                state.status = 'succeeded';
+            })
+            .addCase(getAllTasks.rejected, (state, action) => {
+                state.error = action.payload as string;
+                state.status = 'failed';
+            })
+
+        builder
+            .addCase(createTask.pending, (state) => {
+                state.status = 'loading';
+                state.error = null;
+            })
+            .addCase(createTask.fulfilled, (state, action: PayloadAction<Task>) => {
+                // console.log("info updated: ", [action.payload, ...state.items]);
+                state.items = [action.payload, ...state.items];
+                state.status = 'succeeded';
+            })
+            .addCase(createTask.rejected, (state, action) => {
+                state.error = action.payload as string;
+                state.status = 'failed';
+            })
 
     },
 });
+
+export const selectTasks = ((store: any): Task[] => store.tasks.items);
+export const selectError = ((store: any) => store.tasks.error);
+export const selectStatus = ((store: any) => store.tasks.status);
 
 export default taskSlice.reducer;
