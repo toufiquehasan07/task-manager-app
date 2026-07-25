@@ -1,4 +1,4 @@
-import { TasksFilterOptions, Task, CreateTaskPayload } from '@/types';
+import { TasksFilterOptions, Task, CreateTaskPayload, UpdateStatusPayload, Status, UpdateStarredPayload } from '@/types';
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { task } from '@/repositories/task';
 
@@ -39,6 +39,28 @@ export const createTask = createAsyncThunk(
         }
     });
 
+export const toggleStatus = createAsyncThunk(
+    "tasks/toggleStatus",
+    async (payload: UpdateStatusPayload, { rejectWithValue }) => {
+        try {
+            return await task.updateStatus(payload);
+        } catch (err) {
+            console.error('error to toggle tasks status: ', err);
+            rejectWithValue("error to toggle tasks status");
+        }
+    });
+
+export const toggleStarred = createAsyncThunk(
+    "tasks/toggleStarred",
+    async (payload: UpdateStarredPayload, { rejectWithValue }) => {
+        try {
+            return await task.toggleStarred(payload);
+        } catch (err) {
+            console.error('error to toggle starred status: ', err);
+            rejectWithValue("error to toggle starred status");
+        }
+    });
+
 const taskSlice = createSlice({
     name: 'tasks',
     initialState,
@@ -74,6 +96,39 @@ const taskSlice = createSlice({
                 state.status = 'failed';
             })
 
+        builder
+            .addCase(toggleStatus.pending, (state) => {
+                state.status = 'loading';
+                state.error = null;
+            })
+            .addCase(toggleStatus.fulfilled, (state, action: PayloadAction<{ id: string, status: Status }>) => {
+                const task = state.items.find(item => item.id === action.payload.id);
+                if (task) {
+                    task.status = action.payload.status;
+                }
+                state.status = 'succeeded';
+            })
+            .addCase(toggleStatus.rejected, (state, action) => {
+                state.error = action.payload as string;
+                state.status = 'failed';
+            })
+
+        builder
+            .addCase(toggleStarred.pending, (state) => {
+                state.status = 'loading';
+                state.error = null;
+            })
+            .addCase(toggleStarred.fulfilled, (state, action: PayloadAction<{ id: string, starred: boolean }>) => {
+                const task = state.items.find(item => item.id === action.payload.id);
+                if (task) {
+                    task.starred = action.payload.starred;
+                }
+                state.status = 'succeeded';
+            })
+            .addCase(toggleStarred.rejected, (state, action) => {
+                state.error = action.payload as string;
+                state.status = 'failed';
+            })
     },
 });
 

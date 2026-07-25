@@ -1,5 +1,5 @@
 import db from '@/db';
-import { CreateTaskPayload, TasksFilterOptions } from '@/types';
+import { CreateTaskPayload, Status, TasksFilterOptions, UpdateStarredPayload, UpdateStatusPayload } from '@/types';
 import { Q } from '@nozbe/watermelondb';
 
 class Task {
@@ -50,17 +50,42 @@ class Task {
                 task.delete_pending = false;
             })
         });
-        console.log("info new task inside repo: ", newTask);
+        // console.log("info new task inside repo: ", newTask);
         return this._parseTask(newTask);
     }
 
-    done = async (taskId: string) => {
+    updateStatus = async (payload: UpdateStatusPayload): Promise<{
+        id: string,
+        status: Status
+    }> => {
         await db.write(async () => {
-            const task = await db.get('tasks').find(taskId);
+            const task = await db.get('tasks').find(payload.id);
             await task.update(() => {
-                task.status = 'done';
+                task.status = payload.newStatus;
             });
-        })
+        });
+
+        return {
+            id: payload.id,
+            status: payload.newStatus
+        }
+    }
+
+    toggleStarred = async (payload: UpdateStarredPayload): Promise<{
+        id: string,
+        starred: boolean
+    }> => {
+        await db.write(async () => {
+            const task = await db.get('tasks').find(payload.id);
+            await task.update(() => {
+                task.starred = payload.starred;
+            });
+        });
+
+        return {
+            id: payload.id,
+            starred: payload.starred
+        }
     }
 
 }
