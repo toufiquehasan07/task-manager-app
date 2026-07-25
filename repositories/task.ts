@@ -1,5 +1,5 @@
 import db from '@/db';
-import { CreateTaskPayload, Status, TasksFilterOptions, UpdateStarredPayload, UpdateStatusPayload } from '@/types';
+import { CreateTaskPayload, Status, TasksFilterOptions, UpdateStarredPayload, UpdateStatusPayload, UpdateTaskPayload } from '@/types';
 import { Q } from '@nozbe/watermelondb';
 
 class Task {
@@ -70,6 +70,24 @@ class Task {
             status: payload.newStatus
         }
     }
+
+    update = async (payload: UpdateTaskPayload): Promise<UpdateTaskPayload> => {
+        await db.write(async () => {
+            const task = await db.get('tasks').find(payload.id);
+            await task.update((record: any) => {
+                record.title = payload.title;
+                record.description = payload.description;
+                record.priority = payload.priority;
+                record.status = payload.status;
+                record.due_date = payload.dueDate;
+                record.category_id = payload.categoryId;
+                record.starred = payload.starred;
+                record.is_synced = false;
+            });
+        });
+
+        return payload;
+    };
 
     toggleStarred = async (payload: UpdateStarredPayload): Promise<{
         id: string,

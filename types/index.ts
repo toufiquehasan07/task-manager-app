@@ -17,6 +17,10 @@ export interface CreateTaskPayload {
     status?: Status
 }
 
+export interface UpdateTaskPayload extends CreateTaskPayload {
+    id: string
+}
+
 export interface UpdateStatusPayload {
     id: string,
     newStatus: Status

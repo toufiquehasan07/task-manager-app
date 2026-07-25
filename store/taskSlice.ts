@@ -1,4 +1,4 @@
-import { TasksFilterOptions, Task, CreateTaskPayload, UpdateStatusPayload, Status, UpdateStarredPayload } from '@/types';
+import { TasksFilterOptions, Task, CreateTaskPayload, UpdateStatusPayload, Status, UpdateStarredPayload, UpdateTaskPayload } from '@/types';
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { task } from '@/repositories/task';
 
@@ -87,6 +87,17 @@ export const getPendingTasks = createAsyncThunk(
         } catch (err) {
             console.error('error in getting pending tasks: ', err);
             rejectWithValue("error in getting pending tasks");
+        }
+    });
+
+export const updateTask = createAsyncThunk(
+    "tasks/updateTask",
+    async (payload: UpdateTaskPayload, { rejectWithValue }) => {
+        try {
+            return await task.update(payload);
+        } catch (err) {
+            console.error('error in updating tasks: ', err);
+            rejectWithValue("error in updating tasks");
         }
     });
 
@@ -188,7 +199,25 @@ const taskSlice = createSlice({
                 state.error = action.payload as string;
                 state.status = 'failed';
             })
+
+        builder
+            .addCase(updateTask.pending, (state) => {
+                state.status = 'loading';
+                state.error = null;
+            })
+            .addCase(updateTask.fulfilled, (state, action: PayloadAction<UpdateTaskPayload>) => {
+                const task = state.items.find(item => item.id === action.payload.id);
+                if (task) {
+                    Object.assign(task, action.payload);
+                }
+            })
+            .addCase(updateTask.rejected, (state, action) => {
+                state.error = action.payload as string;
+                state.status = 'failed';
+            })
     },
+
+
 });
 
 export const selectTasks = ((store: any): Task[] => store.tasks.items);

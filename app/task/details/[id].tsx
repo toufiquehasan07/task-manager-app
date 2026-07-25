@@ -17,7 +17,7 @@ import {
 } from '@/types';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
-import { createTask, deleteTask, selectTasks } from '@/store/taskSlice';
+import { createTask, deleteTask, selectTasks, updateTask } from '@/store/taskSlice';
 import { selectCategories } from '@/store/categorySlice';
 import { formatDate } from '@/utils/date';
 
@@ -50,6 +50,52 @@ const TaskDetailScreen = () => {
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const disabled = !title.trim() || !description.trim() || !categoryId || !priority || !dueDate;
+
+    const handleUpdateTask = async () => {
+        if (!id || disabled) {
+            Alert.alert(
+                "Validation Error",
+                "Please fill in all required fields."
+            );
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            await dispatch(
+                updateTask({
+                    id,
+                    title,
+                    description,
+                    categoryId,
+                    priority,
+                    dueDate,
+                    starred,
+                    status,
+                })
+            ).unwrap();
+
+            Alert.alert(
+                "Success",
+                "Task updated successfully.",
+                [
+                    {
+                        text: "OK",
+                        onPress: () => router.back(),
+                    },
+                ]
+            );
+        } catch (err) {
+            console.error("Error updating task:", err);
+            Alert.alert(
+                "Failed",
+                "Failed to update task."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const handleCreateNewTask = async () => {
         if (disabled) {
@@ -275,9 +321,9 @@ const TaskDetailScreen = () => {
                     disabled={loading}
                     icon="content-save"
                     style={{ flex: 1 }}
-                    onPress={() => handleCreateNewTask()}
+                    onPress={() => isNew ? handleCreateNewTask() : handleUpdateTask()}
                 >
-                    Save
+                    {isNew ? "Save" : "Update"}
                 </Button>
 
             </View>
