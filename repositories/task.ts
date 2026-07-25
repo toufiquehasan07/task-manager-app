@@ -24,7 +24,7 @@ class Task {
 
         let clauses: Q.Clause[] = options.queries?.map(option => Q.where(option.key, option.value)) ?? [];
 
-        clauses.push(Q.where('delete_pending', false));
+        clauses.push(Q.where('delete_pending', false)); // tasks drafted to delete
 
         if (options.sortBy && ['']) {
             clauses.push(
@@ -86,6 +86,15 @@ class Task {
             id: payload.id,
             starred: payload.starred
         }
+    }
+
+    softDelete = async (id: string) => {
+        await db.write(async () => {
+            const task = await db.get('tasks').find(id);
+            await task.update(() => {
+                task.delete_pending = true;
+            });
+        });
     }
 
 }

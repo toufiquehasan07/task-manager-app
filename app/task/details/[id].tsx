@@ -17,7 +17,7 @@ import {
 } from '@/types';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
-import { createTask, selectTasks } from '@/store/taskSlice';
+import { createTask, deleteTask, selectTasks } from '@/store/taskSlice';
 import { selectCategories } from '@/store/categorySlice';
 import { formatDate } from '@/utils/date';
 
@@ -81,6 +81,29 @@ const TaskDetailScreen = () => {
         } catch (err) {
             console.error("error in creating task: ", err);
             Alert.alert("Failed", "Failed to create task");
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const handleDelete = async () => {
+        // console.log('info id: ', id);
+        if (!id) return;
+
+        try {
+            await dispatch(deleteTask(id)).unwrap();
+
+            Alert.alert("Success", "Task delete successfully.", [
+                {
+
+                    text: 'OK',
+                    onPress: () => router.back()
+                }
+            ]);
+            return;
+        } catch (err) {
+            console.error("error in deleting task: ", err);
+            Alert.alert("Failed", "Failed to delete task");
         } finally {
             setLoading(false);
         }
@@ -240,7 +263,7 @@ const TaskDetailScreen = () => {
                     <Button
                         mode="outlined"
                         icon="delete"
-                        onPress={() => { }}
+                        onPress={() => handleDelete()}
                     >
                         Delete
                     </Button>

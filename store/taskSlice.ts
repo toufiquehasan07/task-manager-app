@@ -61,6 +61,21 @@ export const toggleStarred = createAsyncThunk(
         }
     });
 
+export const deleteTask = createAsyncThunk(
+    "tasks/deleteTask",
+    async (id: string, { rejectWithValue }) => {
+        try {
+            await task.softDelete(id);
+            return {
+                id
+            }
+        } catch (err) {
+            console.error('error to delete task: ', err);
+            rejectWithValue("error to delete task");
+        }
+    });
+
+
 const taskSlice = createSlice({
     name: 'tasks',
     initialState,
@@ -126,6 +141,20 @@ const taskSlice = createSlice({
                 state.status = 'succeeded';
             })
             .addCase(toggleStarred.rejected, (state, action) => {
+                state.error = action.payload as string;
+                state.status = 'failed';
+            })
+
+        builder
+            .addCase(deleteTask.pending, (state) => {
+                state.status = 'loading';
+                state.error = null;
+            })
+            .addCase(deleteTask.fulfilled, (state, action: PayloadAction<{ id: string }>) => {
+                state.items = state.items.filter(item => item.id !== action.payload.id);
+                state.status = 'succeeded';
+            })
+            .addCase(deleteTask.rejected, (state, action) => {
                 state.error = action.payload as string;
                 state.status = 'failed';
             })
